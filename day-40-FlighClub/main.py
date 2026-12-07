@@ -66,8 +66,13 @@ for destination in sheet_data:
         print(f"Cheapest indirect flight price is: GBP {cheapest_flight.price}")
 
     if cheapest_flight.price != "N/A" and cheapest_flight.price < destination['lowestPrice']:
-        pprint(f"Lower price flight found to {destination['city']}!")
         data_manager.update_lowest_price(destination["id"], cheapest_flight.price)
+        if cheapest_flight.stops == 0:
+            message = f"Low price alert! Only GBP {cheapest_flight.price} to fly from {cheapest_flight.origin_airport}-{cheapest_flight.destination_airport}, from {cheapest_flight.out_date} to {cheapest_flight.return_date}."
+        else:
+            message = f"Low price alert! Only GBP {cheapest_flight.price} to fly from {cheapest_flight.origin_airport}-{cheapest_flight.destination_airport}, from {cheapest_flight.out_date} to {cheapest_flight.return_date}. This flight has {cheapest_flight.stops} stop(s) via {', '.join(cheapest_flight.via_city)}."
+        pprint(f"Lower price flight found to {destination['city']}!")
+        
         notification_manager = NotificationManager()
         notification_manager.send_email(cheapest_flight.price,
                                         cheapest_flight.origin_airport,
